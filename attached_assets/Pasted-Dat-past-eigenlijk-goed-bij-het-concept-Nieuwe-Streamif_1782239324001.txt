@@ -1,0 +1,200 @@
+Dat past eigenlijk goed bij het concept.
+
+### Nieuwe Streamify-functies
+
+#### 📺 Mini Player (Picture-in-Picture)
+
+Wanneer je een film of aflevering kijkt:
+
+* Tik op PiP-knop
+* Video gaat naar een klein zwevend venster
+* Open daarna een emulator of andere app
+* Film blijft doorspelen
+
+Op iPad werkt dit via de ingebouwde Picture-in-Picture van Safari.
+
+Dus:
+
+```text
+Streamify
+ ↓
+Film starten
+ ↓
+PiP
+ ↓
+PPSSPP openen
+ ↓
+FIFA 14 spelen
+ ↓
+Film blijft spelen
+```
+
+De enige echte beperking is iPadOS zelf. Als de iPad Mini 4 PiP ondersteunt voor de video, werkt dit. De webapp hoeft dat alleen maar goed aan te roepen.
+
+---
+
+#### ▶️ Smart Autoplay
+
+Voor series:
+
+```text
+Episode 1
+↓
+5 seconden aftellen
+↓
+Episode 2
+↓
+Episode 3
+```
+
+Instellingen:
+
+* Autoplay aan/uit
+* Aftellen 5-30 sec
+* Intro overslaan
+
+Zelfs in PiP gaat de volgende aflevering automatisch verder.
+
+---
+
+#### 🦖 Collections
+
+Nieuwe map:
+
+```text
+Collections/
+
+Jurassic Park/
+ ├─ cover.jpg
+ ├─ Jurassic Park.mp4
+ ├─ The Lost World.mp4
+ ├─ Jurassic Park III.mp4
+ ├─ Jurassic World.mp4
+ └─ Dominion.mp4
+
+Marvel/
+ ├─ cover.jpg
+ └─ ...
+```
+
+Home:
+
+```text
+Movies
+Series
+Collections
+Continue Watching
+```
+
+Open je Jurassic Park Collection:
+
+```text
+🦖 JURASSIC PARK
+
+[Jurassic Park]
+[The Lost World]
+[Jurassic Park III]
+[Jurassic World]
+[Dominion]
+```
+
+Net als Plex Collections.
+
+---
+
+#### 🍊 Verborgen Import
+
+Veel mooier:
+
+Normaal:
+
+```text
+STREAMIFY
+```
+
+Logo 3 seconden ingedrukt houden:
+
+```text
+Import Library
+```
+
+Dan opent:
+
+```text
+Choose Folder
+```
+
+Voor gewone gebruikers lijkt het gewoon een logo.
+
+Voor jou is het een geheime beheerfunctie.
+
+---
+
+#### 🎮 FIFA 14 op iPad Mini 4
+
+De webapp zelf veroorzaakt vrijwel geen lag.
+
+Omdat:
+
+* HTML
+* CSS
+* JavaScript
+* Lokale bestanden
+
+vrijwel geen CPU gebruiken.
+
+De zwaarste taak wordt PPSSPP en niet Streamify.
+
+Dus:
+
+```text
+PPSSPP
++
+PiP video
++
+iPad Mini 4
+```
+
+zou voor FIFA 14 meestal prima moeten werken zolang de video niet absurd hoge bitrate heeft. 720p of normale 1080p-bestanden zijn veel realistischer voor die oudere iPad. Die kleine Mini 4 blijft een taaie veteraan. Niet snel volgens 2026-standaarden, maar ook niet volledig archeologisch materiaal.
+
+---
+
+### Mijn eindversie van Streamify
+
+✅ PWA
+
+✅ Werkt volledig vanuit Bestanden-app
+
+✅ Films
+
+✅ Series
+
+✅ Collections
+
+✅ Continue Watching
+
+✅ Smart Autoplay
+
+✅ PiP
+
+✅ Zoekfunctie
+
+✅ Favorieten
+
+✅ Skip Intro
+
+✅ Verborgen upload via lang indrukken van logo
+
+✅ Oranje/Zwart design
+
+✅ Offline
+
+✅ Geen accounts
+
+✅ Geen server
+
+✅ Geen abonnement
+
+✅ Geen advertenties
+
+Kortom: Plex zonder server, Netflix zonder abonnement en Apple TV zonder de jaarlijkse traditie van nóg een streamingdienst erbij. Een verrassend zeldzaam stuk software dat gewoon jouw bestanden afspeelt en verder zijn mond houdt.
