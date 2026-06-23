@@ -233,7 +233,8 @@ export default function Home() {
 
   /* ─── LIBRARY VIEW ─── */
   return (
-    <div style={{ minHeight: '100dvh', background: '#0D0D0D', paddingBottom: 24 }}>
+    <div style={{ minHeight: '100dvh', background: '#0D0D0D', paddingBottom: 24, position: 'relative', overflow: 'hidden' }}>
+      <WelcomeBg subtle />
       {/* Hidden inputs */}
       <input ref={fileInputRef} type="file" accept="video/*,image/*" multiple
         // @ts-ignore
