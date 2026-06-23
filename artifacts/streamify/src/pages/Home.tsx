@@ -1,10 +1,12 @@
-import { useState, useRef, useCallback, useEffect } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { useLocation } from 'wouter';
 import { Search, X, Film, Tv, Package, Star, Plus, RefreshCw, Loader2 } from 'lucide-react';
 import { useLibrary } from '@/contexts/LibraryContext';
 import MediaCard from '@/components/MediaCard';
 import ContinueWatching from '@/components/ContinueWatching';
-import type { Movie, Series, Collection, MediaItem, ProgressRecord } from '@/lib/types';
+import Logo from '@/components/Logo';
+import WelcomeBg from '@/components/WelcomeBg';
+import type { Movie, Series, Collection, ProgressRecord } from '@/lib/types';
 
 type Tab = 'films' | 'series' | 'collections' | 'favorieten';
 
@@ -107,24 +109,17 @@ export default function Home() {
     } else if (rec.type === 'episode') {
       for (const s of library.series) {
         const ep = s.episodes.find(e => e.id === rec.id);
-        if (ep) {
-          playSeries(s, s.episodes.indexOf(ep));
-          return;
-        }
+        if (ep) { playSeries(s, s.episodes.indexOf(ep)); return; }
       }
     } else if (rec.type === 'collection-item') {
       for (const c of library.collections) {
         const item = c.items.find(i => i.id === rec.id);
-        if (item) {
-          playCollection(c, c.items.indexOf(item));
-          return;
-        }
+        if (item) { playCollection(c, c.items.indexOf(item)); return; }
       }
     }
   }
 
   const q = search.toLowerCase().trim();
-
   function filterBySearch<T extends { title: string }>(items: T[]): T[] {
     if (!q) return items;
     return items.filter(i => i.title.toLowerCase().includes(q));
@@ -133,18 +128,17 @@ export default function Home() {
   const movies = library?.movies ?? [];
   const series = library?.series ?? [];
   const collections = library?.collections ?? [];
-
   const favMovies = movies.filter(m => favorites.has(m.id));
   const favSeries = series.filter(s => favorites.has(s.id));
   const favColls = collections.filter(c => favorites.has(c.id));
-
   const hasLibrary = !!(library && (movies.length > 0 || series.length > 0 || collections.length > 0));
 
-  // Welcome/empty screen
+  /* ─── WELCOME SCREEN ─── */
   if (!hasLibrary && !isLoading) {
     return (
-      <div className="min-h-screen bg-[#0D0D0D] flex flex-col items-center justify-center px-8">
-        {/* Hidden file input */}
+      <div style={{ minHeight: '100dvh', background: '#0D0D0D', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '0 32px', position: 'relative', overflow: 'hidden' }}>
+        <WelcomeBg />
+
         <input
           ref={fileInputRef}
           type="file"
@@ -152,132 +146,154 @@ export default function Home() {
           multiple
           // @ts-ignore
           webkitdirectory=""
-          className="hidden"
+          style={{ display: 'none' }}
           onChange={handleImport}
         />
 
-        {/* Logo */}
+        {/* Logo with long-press */}
         <div
-          className="mb-10 select-none cursor-pointer relative"
+          style={{ marginBottom: 40, cursor: 'pointer', WebkitUserSelect: 'none', userSelect: 'none', position: 'relative', zIndex: 1 }}
           onMouseDown={handleLogoLongPressStart}
           onMouseUp={handleLogoLongPressEnd}
           onTouchStart={handleLogoLongPressStart}
           onTouchEnd={handleLogoLongPressEnd}
+          onContextMenu={e => e.preventDefault()}
         >
-          <div className="flex items-center gap-3">
-            <div className="w-14 h-14 rounded-2xl bg-[#FF6200] flex items-center justify-center shadow-lg glow-orange">
-              <svg viewBox="0 0 32 32" width="32" height="32">
-                <polygon points="8,5 28,16 8,27" fill="white" />
-              </svg>
-            </div>
-            <span className="text-4xl font-black text-white tracking-tight">
-              Stream<span className="text-[#FF6200]">ify</span>
-            </span>
-          </div>
+          <Logo size="xl" glowing />
           {longPressActive && (
-            <div className="absolute -bottom-1 left-0 right-0 h-0.5 bg-[#FF6200] animate-pulse rounded-full" />
+            <div style={{
+              position: 'absolute',
+              bottom: -6,
+              left: 0,
+              right: 0,
+              height: 2,
+              borderRadius: 2,
+              background: 'linear-gradient(to right, transparent, #FF6200, #FFB900, #FF6200, transparent)',
+              animation: 'fillProgress 3s linear forwards',
+            }} />
           )}
         </div>
 
-        <p className="text-white/50 text-center text-sm mb-12 leading-relaxed max-w-xs">
+        {/* Tagline */}
+        <p style={{ color: 'rgba(255,255,255,0.45)', textAlign: 'center', fontSize: 15, lineHeight: 1.6, marginBottom: 48, maxWidth: 280, position: 'relative', zIndex: 1 }}>
           Jouw persoonlijke streamingdienst.<br />
-          Geen server. Geen abonnement. Alleen jouw bestanden.
+          Geen server. Geen abonnement.<br />
+          Alleen jouw bestanden.
         </p>
 
-        {/* Start button */}
+        {/* START button */}
         <button
           onClick={() => fileInputRef.current?.click()}
-          className="w-full max-w-xs py-5 bg-[#FF6200] rounded-2xl text-white font-bold text-xl glow-orange active:scale-95 transition-transform"
+          onContextMenu={e => e.preventDefault()}
+          style={{
+            width: '100%',
+            maxWidth: 320,
+            paddingTop: 20,
+            paddingBottom: 20,
+            borderRadius: 20,
+            background: 'linear-gradient(135deg, #FF8C00 0%, #FF6200 60%, #E84D00 100%)',
+            color: 'white',
+            fontFamily: 'Inter, system-ui, -apple-system, sans-serif',
+            fontWeight: 800,
+            fontSize: 20,
+            letterSpacing: '-0.01em',
+            border: 'none',
+            cursor: 'pointer',
+            boxShadow: '0 0 28px rgba(255,98,0,0.55), 0 0 56px rgba(255,98,0,0.2), 0 8px 24px rgba(0,0,0,0.5)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: 10,
+            position: 'relative',
+            zIndex: 1,
+            WebkitAppearance: 'none',
+            WebkitTapHighlightColor: 'transparent',
+          }}
         >
-          ▶ Start
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="22" height="22" style={{ display: 'block', flexShrink: 0 }}>
+            <polygon points="5,3 22,12 5,21" fill="white" />
+          </svg>
+          Start
         </button>
 
-        <p className="text-white/25 text-xs mt-6 text-center max-w-xs leading-relaxed">
+        <p style={{ color: 'rgba(255,255,255,0.2)', fontSize: 12, marginTop: 24, textAlign: 'center', lineHeight: 1.6, maxWidth: 260, position: 'relative', zIndex: 1 }}>
           Selecteer je mediamap (Movies, Series, Collections).<br />
-          Houd het logo 3 seconden ingedrukt om later opnieuw te importeren.
+          Houd het logo 3 seconden ingedrukt om later te importeren.
         </p>
 
-        {importMode && (
-          <button
-            className="mt-4 text-[#FF6200] text-sm underline"
-            onClick={() => setImportMode(false)}
-          >
-            Annuleren
-          </button>
-        )}
+        <style>{`
+          @keyframes fillProgress {
+            from { transform: scaleX(0); transform-origin: left; }
+            to   { transform: scaleX(1); transform-origin: left; }
+          }
+        `}</style>
       </div>
     );
   }
 
+  /* ─── LIBRARY VIEW ─── */
   return (
-    <div className="min-h-screen bg-[#0D0D0D] pb-6">
-      {/* Hidden file inputs */}
-      <input
-        ref={fileInputRef}
-        type="file"
-        accept="video/*,image/*"
-        multiple
+    <div style={{ minHeight: '100dvh', background: '#0D0D0D', paddingBottom: 24 }}>
+      {/* Hidden inputs */}
+      <input ref={fileInputRef} type="file" accept="video/*,image/*" multiple
         // @ts-ignore
-        webkitdirectory=""
-        className="hidden"
-        onChange={handleImport}
-      />
-      <input
-        ref={reloadInputRef}
-        type="file"
-        accept="video/*"
-        multiple
+        webkitdirectory="" style={{ display: 'none' }} onChange={handleImport} />
+      <input ref={reloadInputRef} type="file" accept="video/*" multiple
         // @ts-ignore
-        webkitdirectory=""
-        className="hidden"
-        onChange={handleReload}
-      />
+        webkitdirectory="" style={{ display: 'none' }} onChange={handleReload} />
 
       {/* Header */}
-      <div className="sticky top-0 z-40 bg-[#0D0D0D]/95 backdrop-blur-md border-b border-white/5 px-4 pt-safe-top">
-        <div className="flex items-center gap-3 py-3">
-          {/* Logo */}
+      <div style={{
+        position: 'sticky',
+        top: 0,
+        zIndex: 40,
+        background: 'rgba(13,13,13,0.95)',
+        WebkitBackdropFilter: 'blur(12px)',
+        backdropFilter: 'blur(12px)',
+        borderBottom: '1px solid rgba(255,255,255,0.06)',
+        paddingLeft: 16,
+        paddingRight: 16,
+        paddingTop: 'env(safe-area-inset-top, 0px)',
+      }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12, paddingTop: 12, paddingBottom: 12 }}>
+
+          {/* Logo area — long press to import */}
           <div
-            className="flex items-center gap-2 flex-1 cursor-pointer select-none relative"
+            style={{ flex: 1, cursor: 'pointer', WebkitUserSelect: 'none', userSelect: 'none', position: 'relative' }}
             onMouseDown={handleLogoLongPressStart}
             onMouseUp={handleLogoLongPressEnd}
             onTouchStart={handleLogoLongPressStart}
             onTouchEnd={handleLogoLongPressEnd}
+            onContextMenu={e => e.preventDefault()}
           >
+            <Logo size="sm" />
             {longPressActive && (
-              <div className="absolute -bottom-3 left-0 right-0 h-0.5 bg-[#FF6200] animate-pulse rounded-full" />
+              <div style={{
+                position: 'absolute',
+                bottom: -12,
+                left: 0,
+                right: 0,
+                height: 2,
+                borderRadius: 2,
+                background: '#FF6200',
+                opacity: 0.8,
+              }} />
             )}
-            <div className="w-8 h-8 rounded-xl bg-[#FF6200] flex items-center justify-center flex-shrink-0 shadow-md">
-              <svg viewBox="0 0 32 32" width="16" height="16">
-                <polygon points="8,5 28,16 8,27" fill="white" />
-              </svg>
-            </div>
-            <span className="text-xl font-black text-white tracking-tight">
-              Stream<span className="text-[#FF6200]">ify</span>
-            </span>
           </div>
 
-          {/* Actions */}
-          <div className="flex items-center gap-2">
-            {isLoading && <Loader2 size={18} className="text-[#FF6200] animate-spin" />}
+          {/* Action buttons */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            {isLoading && <Loader2 size={18} style={{ color: '#FF6200', animation: 'spin 1s linear infinite' }} />}
             <button
               onClick={() => { setShowSearch(!showSearch); setTimeout(() => searchRef.current?.focus(), 100); }}
-              className="w-9 h-9 rounded-xl bg-white/8 flex items-center justify-center active:bg-white/15"
+              style={actionBtnStyle}
             >
               {showSearch ? <X size={18} color="white" /> : <Search size={18} color="white" />}
             </button>
-            <button
-              onClick={() => reloadInputRef.current?.click()}
-              className="w-9 h-9 rounded-xl bg-white/8 flex items-center justify-center active:bg-white/15"
-              title="Media opnieuw laden"
-            >
+            <button onClick={() => reloadInputRef.current?.click()} style={actionBtnStyle} title="Opnieuw laden">
               <RefreshCw size={16} color="white" />
             </button>
-            <button
-              onClick={() => fileInputRef.current?.click()}
-              className="w-9 h-9 rounded-xl bg-[#FF6200]/20 flex items-center justify-center active:bg-[#FF6200]/30"
-              title="Nieuwe media importeren"
-            >
+            <button onClick={() => fileInputRef.current?.click()} style={{ ...actionBtnStyle, background: 'rgba(255,98,0,0.18)' }}>
               <Plus size={18} color="#FF6200" />
             </button>
           </div>
@@ -285,8 +301,8 @@ export default function Home() {
 
         {/* Search bar */}
         {showSearch && (
-          <div className="pb-3 fade-in">
-            <div className="flex items-center gap-2 bg-white/8 rounded-xl px-3 py-2.5">
+          <div style={{ paddingBottom: 12 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'rgba(255,255,255,0.08)', borderRadius: 12, padding: '10px 12px' }}>
               <Search size={16} color="#FF6200" />
               <input
                 ref={searchRef}
@@ -294,10 +310,10 @@ export default function Home() {
                 placeholder="Zoeken..."
                 value={search}
                 onChange={e => setSearch(e.target.value)}
-                className="flex-1 bg-transparent text-white text-sm outline-none placeholder:text-white/30"
+                style={{ flex: 1, background: 'transparent', border: 'none', outline: 'none', color: 'white', fontSize: 14, fontFamily: 'Inter, system-ui, sans-serif' }}
               />
               {search && (
-                <button onClick={() => setSearch('')}>
+                <button onClick={() => setSearch('')} style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0, display: 'flex' }}>
                   <X size={14} color="white" />
                 </button>
               )}
@@ -306,7 +322,7 @@ export default function Home() {
         )}
 
         {/* Tabs */}
-        <div className="flex gap-0 -mb-px">
+        <div style={{ display: 'flex', marginBottom: -1 }}>
           {tabs.map(tab => {
             const Icon = tab.icon;
             const active = activeTab === tab.id;
@@ -314,11 +330,23 @@ export default function Home() {
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
-                className={`flex items-center gap-1.5 px-3 py-3 text-sm font-semibold border-b-2 transition-colors ${
-                  active
-                    ? 'border-[#FF6200] text-[#FF6200]'
-                    : 'border-transparent text-white/40 active:text-white/60'
-                }`}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 6,
+                  padding: '12px 10px',
+                  fontSize: 13,
+                  fontWeight: 600,
+                  fontFamily: 'Inter, system-ui, sans-serif',
+                  border: 'none',
+                  borderBottom: active ? '2px solid #FF6200' : '2px solid transparent',
+                  background: 'transparent',
+                  color: active ? '#FF6200' : 'rgba(255,255,255,0.4)',
+                  cursor: 'pointer',
+                  WebkitAppearance: 'none',
+                  WebkitTapHighlightColor: 'transparent',
+                  flexShrink: 0,
+                }}
               >
                 <Icon size={14} />
                 <span>{tab.label}</span>
@@ -329,120 +357,100 @@ export default function Home() {
       </div>
 
       {/* Content */}
-      <div className="pt-4">
-        {/* Continue Watching */}
+      <div style={{ paddingTop: 16 }}>
         {continueWatching.length > 0 && !search && (activeTab === 'films' || activeTab === 'series') && (
-          <ContinueWatching
-            items={continueWatching}
-            onPlay={playContinueWatching}
-            onRemove={removeProgress}
-          />
+          <ContinueWatching items={continueWatching} onPlay={playContinueWatching} onRemove={removeProgress} />
         )}
 
-        {/* Films tab */}
         {activeTab === 'films' && (
           <div className="fade-in">
-            {filterBySearch(movies).length === 0 ? (
-              <EmptyState tab="films" hasMedia={movies.length > 0} />
-            ) : (
-              <div className="grid grid-cols-3 gap-3 px-4">
-                {filterBySearch(movies).map(movie => (
-                  <div key={movie.id} className="flex flex-col">
-                    <MediaCard
-                      item={movie}
+            {filterBySearch(movies).length === 0
+              ? <EmptyState tab="films" hasMedia={movies.length > 0} />
+              : <div className="grid grid-cols-3 gap-3 px-4">
+                  {filterBySearch(movies).map(movie => (
+                    <MediaCard key={movie.id} item={movie}
                       progress={progress.get(movie.id)?.progress}
                       duration={progress.get(movie.id)?.duration}
                       isFavorite={favorites.has(movie.id)}
                       onClick={() => playMovie(movie)}
                       onFavorite={() => toggleFavorite(movie.id)}
                     />
-                  </div>
-                ))}
-              </div>
-            )}
+                  ))}
+                </div>
+            }
           </div>
         )}
 
-        {/* Series tab */}
         {activeTab === 'series' && (
           <div className="fade-in">
-            {filterBySearch(series).length === 0 ? (
-              <EmptyState tab="series" hasMedia={series.length > 0} />
-            ) : (
-              <div className="grid grid-cols-3 gap-3 px-4">
-                {filterBySearch(series).map(s => (
-                  <MediaCard
-                    key={s.id}
-                    item={s}
-                    isFavorite={favorites.has(s.id)}
-                    onClick={() => navigate(`/series/${s.id}`)}
-                    onFavorite={() => toggleFavorite(s.id)}
-                  />
-                ))}
-              </div>
-            )}
+            {filterBySearch(series).length === 0
+              ? <EmptyState tab="series" hasMedia={series.length > 0} />
+              : <div className="grid grid-cols-3 gap-3 px-4">
+                  {filterBySearch(series).map(s => (
+                    <MediaCard key={s.id} item={s}
+                      isFavorite={favorites.has(s.id)}
+                      onClick={() => navigate(`/series/${s.id}`)}
+                      onFavorite={() => toggleFavorite(s.id)}
+                    />
+                  ))}
+                </div>
+            }
           </div>
         )}
 
-        {/* Collections tab */}
         {activeTab === 'collections' && (
           <div className="fade-in">
-            {filterBySearch(collections).length === 0 ? (
-              <EmptyState tab="collections" hasMedia={collections.length > 0} />
-            ) : (
-              <div className="grid grid-cols-2 gap-4 px-4">
-                {filterBySearch(collections).map(c => (
-                  <MediaCard
-                    key={c.id}
-                    item={c}
-                    isFavorite={favorites.has(c.id)}
-                    onClick={() => navigate(`/collection/${c.id}`)}
-                    onFavorite={() => toggleFavorite(c.id)}
-                    size="lg"
-                  />
-                ))}
-              </div>
-            )}
+            {filterBySearch(collections).length === 0
+              ? <EmptyState tab="collections" hasMedia={collections.length > 0} />
+              : <div className="grid grid-cols-2 gap-4 px-4">
+                  {filterBySearch(collections).map(c => (
+                    <MediaCard key={c.id} item={c} size="lg"
+                      isFavorite={favorites.has(c.id)}
+                      onClick={() => navigate(`/collection/${c.id}`)}
+                      onFavorite={() => toggleFavorite(c.id)}
+                    />
+                  ))}
+                </div>
+            }
           </div>
         )}
 
-        {/* Favorieten tab */}
         {activeTab === 'favorieten' && (
-          <div className="fade-in space-y-6">
+          <div className="fade-in" style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
             {favMovies.length > 0 && (
               <section>
-                <h2 className="text-sm font-semibold text-white/50 px-4 mb-3 uppercase tracking-wider">Films</h2>
+                <h2 style={{ fontSize: 12, fontWeight: 600, color: 'rgba(255,255,255,0.4)', padding: '0 16px', marginBottom: 12, letterSpacing: '0.08em', textTransform: 'uppercase' }}>Films</h2>
                 <div className="grid grid-cols-3 gap-3 px-4">
                   {filterBySearch(favMovies).map(m => (
-                    <MediaCard key={m.id} item={m} onClick={() => playMovie(m)} isFavorite onFavorite={() => toggleFavorite(m.id)} />
+                    <MediaCard key={m.id} item={m} isFavorite onClick={() => playMovie(m)} onFavorite={() => toggleFavorite(m.id)} />
                   ))}
                 </div>
               </section>
             )}
             {favSeries.length > 0 && (
               <section>
-                <h2 className="text-sm font-semibold text-white/50 px-4 mb-3 uppercase tracking-wider">Series</h2>
+                <h2 style={{ fontSize: 12, fontWeight: 600, color: 'rgba(255,255,255,0.4)', padding: '0 16px', marginBottom: 12, letterSpacing: '0.08em', textTransform: 'uppercase' }}>Series</h2>
                 <div className="grid grid-cols-3 gap-3 px-4">
                   {filterBySearch(favSeries).map(s => (
-                    <MediaCard key={s.id} item={s} onClick={() => navigate(`/series/${s.id}`)} isFavorite onFavorite={() => toggleFavorite(s.id)} />
+                    <MediaCard key={s.id} item={s} isFavorite onClick={() => navigate(`/series/${s.id}`)} onFavorite={() => toggleFavorite(s.id)} />
                   ))}
                 </div>
               </section>
             )}
             {favColls.length > 0 && (
               <section>
-                <h2 className="text-sm font-semibold text-white/50 px-4 mb-3 uppercase tracking-wider">Collections</h2>
+                <h2 style={{ fontSize: 12, fontWeight: 600, color: 'rgba(255,255,255,0.4)', padding: '0 16px', marginBottom: 12, letterSpacing: '0.08em', textTransform: 'uppercase' }}>Collections</h2>
                 <div className="grid grid-cols-2 gap-4 px-4">
                   {filterBySearch(favColls).map(c => (
-                    <MediaCard key={c.id} item={c} size="lg" onClick={() => navigate(`/collection/${c.id}`)} isFavorite onFavorite={() => toggleFavorite(c.id)} />
+                    <MediaCard key={c.id} item={c} size="lg" isFavorite onClick={() => navigate(`/collection/${c.id}`)} onFavorite={() => toggleFavorite(c.id)} />
                   ))}
                 </div>
               </section>
             )}
             {favMovies.length === 0 && favSeries.length === 0 && favColls.length === 0 && (
-              <div className="flex flex-col items-center justify-center pt-20 px-8 text-center">
-                <Star size={48} color="#FF6200" className="opacity-30 mb-4" />
-                <p className="text-white/40 text-sm">Nog geen favorieten.<br />Tik op het hartje op een poster.</p>
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', paddingTop: 80, paddingLeft: 32, paddingRight: 32, textAlign: 'center' }}>
+                <Star size={48} color="#FF6200" style={{ opacity: 0.25, marginBottom: 16 }} />
+                <p style={{ color: 'rgba(255,255,255,0.35)', fontSize: 14 }}>Nog geen favorieten.<br />Tik op het hartje op een poster.</p>
               </div>
             )}
           </div>
@@ -451,6 +459,21 @@ export default function Home() {
     </div>
   );
 }
+
+const actionBtnStyle: React.CSSProperties = {
+  width: 36,
+  height: 36,
+  borderRadius: 10,
+  background: 'rgba(255,255,255,0.08)',
+  border: 'none',
+  cursor: 'pointer',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  flexShrink: 0,
+  WebkitAppearance: 'none',
+  WebkitTapHighlightColor: 'transparent',
+};
 
 function EmptyState({ tab, hasMedia }: { tab: Tab; hasMedia: boolean }) {
   const messages = {
@@ -461,10 +484,10 @@ function EmptyState({ tab, hasMedia }: { tab: Tab; hasMedia: boolean }) {
   } as const;
   const m = messages[tab];
   return (
-    <div className="flex flex-col items-center justify-center pt-20 px-8 text-center">
-      <div className="text-5xl mb-4 opacity-40">{m.icon}</div>
-      <p className="text-white/50 font-medium mb-1">{hasMedia ? 'Geen resultaten' : m.title}</p>
-      {!hasMedia && <p className="text-white/25 text-sm">{m.sub}</p>}
+    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', paddingTop: 80, paddingLeft: 32, paddingRight: 32, textAlign: 'center' }}>
+      <div style={{ fontSize: 48, marginBottom: 16, opacity: 0.35 }}>{m.icon}</div>
+      <p style={{ color: 'rgba(255,255,255,0.45)', fontWeight: 500, marginBottom: 4 }}>{hasMedia ? 'Geen resultaten' : m.title}</p>
+      {!hasMedia && <p style={{ color: 'rgba(255,255,255,0.22)', fontSize: 13 }}>{m.sub}</p>}
     </div>
   );
 }
