@@ -4,6 +4,7 @@ import { Search, X, Film, Tv, Package, Star, Plus, RefreshCw, Loader2 } from 'lu
 import { useLibrary } from '@/contexts/LibraryContext';
 import MediaCard from '@/components/MediaCard';
 import ContinueWatching from '@/components/ContinueWatching';
+import HeroBanner from '@/components/HeroBanner';
 import Logo from '@/components/Logo';
 import WelcomeBg from '@/components/WelcomeBg';
 import type { Movie, Series, Collection, ProgressRecord } from '@/lib/types';
